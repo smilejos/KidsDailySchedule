@@ -1,0 +1,84 @@
+<div *ngIf="!item; else activityView" class="bg-white rounded-3xl p-8 shadow-lg border-2 border-gray-100 flex flex-col items-center justify-center h-full min-h-[300px] text-center">
+  <div class="text-6xl mb-4 grayscale opacity-50">💤</div>
+  <h2 class="text-3xl font-bold text-gray-400">Free Time</h2>
+  <p class="text-gray-400 mt-2">No activities scheduled right now.</p>
+</div>
+
+<ng-template #activityView>
+  <div class="rounded-3xl p-6 shadow-xl border-4 h-full flex flex-col transition-colors duration-500 {{item?.color?.replace('border-', 'border-opacity-50 border-')}}">
+    
+    <!-- Header -->
+    <div class="flex justify-between items-start mb-4">
+      <span class="bg-white/90 backdrop-blur-sm px-4 py-1.5 rounded-full text-sm font-bold uppercase tracking-wide opacity-80 shadow-sm text-gray-800">
+        Happening Now
+      </span>
+      <div class="text-right">
+          <div class="text-2xl font-bold opacity-90">{{item?.startTime}} - {{item?.endTime}}</div>
+      </div>
+    </div>
+
+    <!-- Main Content: Pomodoro Clock -->
+    <div class="flex-grow flex flex-col items-center justify-center relative py-4">
+      
+      <div class="relative flex items-center justify-center">
+        <!-- SVG Timer -->
+        <svg
+          [attr.height]="radius * 2"
+          [attr.width]="radius * 2"
+          class="transform -rotate-90 drop-shadow-lg"
+        >
+          <!-- Background Circle -->
+          <circle
+            stroke="white"
+            fill="rgba(255,255,255,0.2)"
+            [attr.stroke-width]="stroke"
+            stroke-opacity="0.4"
+            [attr.r]="normalizedRadius"
+            [attr.cx]="radius"
+            [attr.cy]="radius"
+          />
+          <!-- Progress Circle -->
+          <circle
+            stroke="white"
+            fill="transparent"
+            [attr.stroke-width]="stroke"
+            [attr.stroke-dasharray]="circumference + ' ' + circumference"
+            [style.stroke-dashoffset]="strokeDashoffset"
+            style="transition: stroke-dashoffset 1s linear"
+            stroke-linecap="round"
+            [attr.r]="normalizedRadius"
+            [attr.cx]="radius"
+            [attr.cy]="radius"
+          />
+        </svg>
+
+        <!-- Inner Content (Icon) -->
+        <div class="absolute inset-0 flex items-center justify-center flex-col">
+          <div class="text-8xl mb-2 filter drop-shadow-sm transform hover:scale-110 transition-transform duration-300 cursor-default">
+            {{item?.icon}}
+          </div>
+        </div>
+      </div>
+
+      <!-- Activity Details -->
+      <div class="mt-8 text-center space-y-2">
+          <h2 class="text-4xl md:text-5xl font-display font-bold leading-tight break-words max-w-md mx-auto">
+              {{item?.title}}
+          </h2>
+          
+           <div class="inline-flex flex-col items-center bg-white/30 backdrop-blur-md rounded-2xl px-6 py-2 mt-4 border border-white/20">
+              <span class="text-3xl font-mono font-bold tracking-tight">{{timeRemaining}}</span>
+              <span class="text-xs uppercase font-bold opacity-70 tracking-widest">Time Remaining</span>
+           </div>
+      </div>
+
+    </div>
+
+    <!-- Footer / Next Up -->
+    <div *ngIf="nextItem" class="mt-6 pt-4 border-t border-black/5 flex items-center justify-center text-center opacity-70 hover:opacity-100 transition-opacity">
+       <span class="text-sm font-semibold mr-2">Next up:</span>
+       <span class="text-base font-bold">{{nextItem.icon}} {{nextItem.title}}</span>
+       <span class="text-sm ml-2 bg-white/40 px-2 py-0.5 rounded font-mono">{{nextItem.startTime}}</span>
+    </div>
+  </div>
+</ng-template>
