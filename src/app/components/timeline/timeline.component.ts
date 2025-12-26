@@ -1,4 +1,4 @@
-import { Component, Input, computed } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ScheduleItem } from '../../models/schedule.model';
 
@@ -10,11 +10,13 @@ import { ScheduleItem } from '../../models/schedule.model';
   styleUrls: ['./timeline.component.css']
 })
 export class TimelineComponent {
-  @Input({ required: true }) schedule: ScheduleItem[] = [];
-  @Input() currentId?: string;
+  schedule = input.required<ScheduleItem[]>();
+  currentId = input<string | undefined>(undefined);
   
   sortedSchedule = computed(() => {
-    return [...this.schedule].sort((a, b) => 
+    const s = this.schedule();
+    if (!s) return [];
+    return [...s].sort((a, b) => 
       a.startTime.localeCompare(b.startTime)
     );
   });

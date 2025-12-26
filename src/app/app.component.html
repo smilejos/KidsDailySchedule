@@ -1,45 +1,113 @@
 <div class="min-h-screen bg-slate-50 text-gray-900 p-4 md:p-8 font-sans">
       
   <!-- Top Bar -->
-  <div class="flex justify-between items-center mb-8 max-w-7xl mx-auto w-full">
-    <div>
+  <div class="flex flex-col md:flex-row justify-between items-center mb-8 max-w-7xl mx-auto w-full gap-4">
+    <div class="flex items-center gap-6 w-full md:w-auto justify-between md:justify-start">
        <h1 class="text-2xl font-display font-bold text-brand-900 flex items-center gap-2">
          <span class="text-3xl">🗓️</span> KidsDaily
        </h1>
+
+       <!-- User Switcher -->
+       <div class="flex bg-white rounded-full p-1 shadow-sm border border-gray-200 overflow-x-auto">
+         <button 
+           *ngFor="let user of scheduleService.users()"
+           (click)="scheduleService.setActiveUser(user.id)"
+           class="flex items-center gap-2 px-3 py-1.5 rounded-full transition-all whitespace-nowrap"
+           [ngClass]="{'bg-brand-100 text-brand-800 font-bold shadow-sm': scheduleService.activeUserId() === user.id, 'text-gray-500 hover:bg-gray-50': scheduleService.activeUserId() !== user.id}"
+         >
+            <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs text-white" [ngClass]="user.color">
+              {{ user.name.charAt(0).toUpperCase() }}
+            </div>
+            <span class="text-sm">{{ user.name }}</span>
+         </button>
+       </div>
     </div>
-    <div class="flex items-center gap-4">
+
+    <div class="flex items-center gap-3">
+      <!-- View Toggle -->
+      <div class="flex bg-white rounded-full p-1 shadow-sm border border-gray-200">
+        <button 
+          (click)="viewMode = 'standard'"
+          class="flex items-center gap-2 px-3 py-1.5 rounded-full transition-all whitespace-nowrap"
+          [ngClass]="{'bg-brand-100 text-brand-800 font-bold shadow-sm': viewMode === 'standard', 'text-gray-500 hover:bg-gray-50': viewMode !== 'standard'}"
+        >
+          <lucide-icon name="layout-dashboard" [size]="18"></lucide-icon>
+          <span class="text-sm">Standard</span>
+        </button>
+        <button 
+          (click)="viewMode = 'overview'"
+          class="flex items-center gap-2 px-3 py-1.5 rounded-full transition-all whitespace-nowrap"
+          [ngClass]="{'bg-brand-100 text-brand-800 font-bold shadow-sm': viewMode === 'overview', 'text-gray-500 hover:bg-gray-50': viewMode !== 'overview'}"
+        >
+          <lucide-icon name="columns" [size]="18"></lucide-icon>
+          <span class="text-sm">All Schedules</span>
+        </button>
+      </div>
+
       <button 
         (click)="isEditModalOpen = true"
         class="flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-sm border border-gray-200 hover:bg-gray-50 text-gray-600 transition-colors"
       >
-        <lucide-icon name="settings" [size]="18"></lucide-icon>
-        <span class="hidden md:inline">Manage Schedule</span>
+        <lucide-icon name="edit-3" [size]="18"></lucide-icon>
+        <span class="hidden md:inline">Edit {{ scheduleService.activeUser().name }}</span>
+      </button>
+
+      <button 
+        (click)="isSettingsOpen = true"
+        class="flex items-center gap-2 bg-white p-2 rounded-full shadow-sm border border-gray-200 hover:bg-gray-50 text-gray-600 transition-colors"
+        title="Settings"
+      >
+        <lucide-icon name="settings" [size]="20"></lucide-icon>
       </button>
     </div>
   </div>
 
-  <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 h-auto lg:h-[calc(100vh-140px)]">
-    
-    <!-- Left Column: Clock & Current Activity -->
-    <div class="lg:col-span-8 flex flex-col gap-6 h-full">
-      <div class="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 flex justify-center py-8">
-        <app-clock />
+  <!-- View: Standard -->
+  <ng-container *ngIf="viewMode === 'standard'">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 h-auto lg:h-[calc(100vh-140px)]">
+      
+      <!-- Left Column: Clock & Current Activity (Active User Only) -->
+      <div class="lg:col-span-8 flex flex-col gap-6 h-full">
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 flex justify-center py-8">
+          <app-clock />
+        </div>
+        <div class="flex-1 min-h-[400px]">
+          <app-current-activity [item]="scheduleService.currentItem()" [nextItem]="scheduleService.nextItem()" />
+        </div>
       </div>
-      <div class="flex-1 min-h-[400px]">
-        <app-current-activity [item]="scheduleService.currentItem()" [nextItem]="scheduleService.nextItem()" />
+
+      <!-- Right Column: Timeline List (Active User Only) -->
+      <div class="lg:col-span-4 h-full">
+         <app-timeline 
+            [schedule]="scheduleService.activeSchedule()" 
+            [currentId]="scheduleService.currentItem()?.id" 
+         />
       </div>
     </div>
+  </ng-container>
 
-    <!-- Right Column: Timeline List -->
-    <div class="lg:col-span-4 h-full">
-       <app-timeline [schedule]="scheduleService.schedule()" [currentId]="scheduleService.currentItem()?.id" />
+  <!-- View: Overview (All Users Side-by-Side Grid) -->
+  <ng-container *ngIf="viewMode === 'overview'">
+    <div class="h-[calc(100vh-140px)] p-4">
+       <app-time-grid 
+         [users]="scheduleService.users()"
+         [schedules]="scheduleService.allSchedules()"
+         [activeUserId]="scheduleService.activeUserId()"
+         (scheduleUpdate)="scheduleService.updateSchedule($event.items, $event.userId)"
+       />
     </div>
-  </div>
+  </ng-container>
 
+  <!-- Modals -->
   <app-edit-modal 
     [isOpen]="isEditModalOpen" 
     (close)="isEditModalOpen = false" 
-    [schedule]="scheduleService.schedule()"
+    [schedule]="scheduleService.activeSchedule()"
     (scheduleChange)="scheduleService.updateSchedule($event)"
+  />
+
+  <app-settings-modal
+    [isOpen]="isSettingsOpen"
+    (close)="isSettingsOpen = false"
   />
 </div>

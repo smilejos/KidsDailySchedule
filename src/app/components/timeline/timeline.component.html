@@ -1,14 +1,10 @@
-<div class="bg-white rounded-3xl shadow-lg border border-gray-100 overflow-hidden flex flex-col h-full max-h-[calc(100vh-2rem)]">
-  <div class="p-6 border-b border-gray-100 bg-gray-50">
-    <h3 class="text-xl font-bold text-gray-800">Today's Plan</h3>
-  </div>
-  
+<div class="h-full overflow-hidden flex flex-col bg-white">
   <div class="overflow-y-auto flex-1 p-4 space-y-3">
     <div *ngFor="let item of sortedSchedule()">
         <div 
           [ngClass]="{
-            'bg-white shadow-md scale-100 border-l-brand-500': item.id === currentId,
-            'bg-gray-50 border-l-transparent opacity-70 hover:opacity-100': item.id !== currentId
+            'bg-white shadow-md scale-100 border-l-brand-500': item.id === currentId(),
+            'bg-gray-50 border-l-transparent opacity-70 hover:opacity-100': item.id !== currentId()
           }"
           class="relative flex items-center p-4 rounded-xl border-l-8 transition-all duration-300 {{item.color}}"
         >
@@ -16,8 +12,8 @@
           <div class="flex-1">
             <h4 
               [ngClass]="{
-                'text-gray-900': item.id === currentId,
-                'text-gray-700': item.id !== currentId
+                'text-gray-900': item.id === currentId(),
+                'text-gray-700': item.id !== currentId()
               }"
               class="font-bold text-lg leading-none"
             >
@@ -27,7 +23,7 @@
               {{item.startTime}} - {{item.endTime}}
             </div>
           </div>
-          <div *ngIf="item.id === currentId" class="absolute right-4">
+          <div *ngIf="item.id === currentId()" class="absolute right-4">
             <span class="flex h-3 w-3">
               <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-400 opacity-75"></span>
               <span class="relative inline-flex rounded-full h-3 w-3 bg-brand-500"></span>

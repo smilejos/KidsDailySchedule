@@ -1,4 +1,11 @@
-import { ScheduleItem } from './models/schedule.model';
+import { ScheduleItem, UserProfile } from './models/schedule.model';
+
+export const DEFAULT_USER: UserProfile = {
+  id: 'user-1',
+  name: 'Kid 1',
+  avatar: '👤',
+  color: 'bg-blue-500'
+};
 
 export const DEFAULT_SCHEDULE: ScheduleItem[] = [
   {

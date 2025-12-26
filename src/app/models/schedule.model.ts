@@ -7,6 +7,13 @@ export interface ScheduleItem {
   color: string;     // Tailwind color class for background
 }
 
+export interface UserProfile {
+  id: string;
+  name: string;
+  avatar?: string; // Emoji or URL
+  color: string;   // Theme color for the user
+}
+
 export const TAILWIND_COLORS = [
   'bg-red-100 text-red-800 border-red-200',
   'bg-orange-100 text-orange-800 border-orange-200',

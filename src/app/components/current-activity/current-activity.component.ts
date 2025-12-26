@@ -36,10 +36,11 @@ export class CurrentActivityComponent implements OnChanges, OnDestroy {
   }
 
   updateProgress(): void {
+    clearInterval(this.timer);
+    
     if (!this.item) {
       this.progress = 0;
       this.timeRemaining = '';
-      clearInterval(this.timer);
       return;
     }
 
